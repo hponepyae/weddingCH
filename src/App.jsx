@@ -381,7 +381,7 @@ function App() {
                   </motion.article>
                   <motion.article className="detail-row" {...revealProps}>
                     <span className="detail-icon"><MapPin size={20} /></span>
-                    <div><h3>မင်္ဂလာနေရာ</h3><p>“ဓမ္မိကာရာမ ပေါက်တောကျောင်းတိုက်” သို့</p><a className="map-button" href="https://www.google.com/maps/dir/?api=1&destination=Dhammikarama%20Pauk%20Taw%20Monastery%2C%20R4Q9%2BWR5%2C%20Pouttaw%20Ward%2C%20Bayint%20Naung%20Road%2C%20Yangon%2C%20Myanmar" target="_blank" rel="noreferrer"><MapPin size={14} />Google Map ဖြင့်ကြည့်ရန်</a></div>
+                    <div><h3>မင်္ဂလာနေရာ</h3><p>“ဓမ္မိကာရာမ ပေါက်တောကျောင်းတိုက်” သို့</p><a className="map-button" href="https://maps.app.goo.gl/suP29pGQQZNWVdJg8?g_st=ic" target="_blank" rel="noreferrer"><MapPin size={14} />Google Map ဖြင့်ကြည့်ရန်</a></div>
                   </motion.article>
                   <motion.article className="detail-row" {...revealProps}>
                     <span className="detail-icon"><BusFront size={20} /></span>
