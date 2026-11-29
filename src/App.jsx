@@ -22,7 +22,8 @@ import {
 const asset = (name) => `/wedding/${encodeURIComponent(name)}`
 const musicFile = 'taylor-swift-lover_QmKQbe7o.mp3'
 const phoneNumber = '09963206538'
-const photoIds = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+const galleryPhotos = [1, 2, 3, 4, 5, 6, 7, 9]
+const photoAsset = (photoId) => `w${photoId}.${photoId === 5 ? 'png' : 'jpg'}`
 const petalSeeds = Array.from({ length: 18 }, (_, index) => ({
   left: `${(index * 37 + 8) % 100}%`,
   delay: `${(index * -1.7) % 19}s`,
@@ -56,7 +57,7 @@ function PetalFall() {
 function Floral({ name = 's1.svg', className = '' }) {
   const [visible, setVisible] = useState(true)
   if (!visible) return null
-  return <img className={`floral ${className}`} src={asset(name)} alt="" aria-hidden="true" onError={() => setVisible(false)} />
+  return <img className={`floral ${className}`} src={asset(name)} alt="" aria-hidden="true" loading="lazy" decoding="async" fetchpriority="low" onError={() => setVisible(false)} />
 }
 
 function IntroArtwork({ markup, opening }) {
@@ -128,12 +129,10 @@ function MusicPill({ playing, currentTime = 0, duration = 0, onToggle, onSeek = 
 }
 
 function PhotoFrame({ photoId, index, onOpen }) {
-  const [extensionIndex, setExtensionIndex] = useState(0)
   const [hidden, setHidden] = useState(false)
-  const extensions = ['jpg', 'png', 'webp']
 
   if (hidden) return null
-  const photoUrl = asset(`w${photoId}.${extensions[extensionIndex]}`)
+  const photoUrl = asset(photoAsset(photoId))
 
   return (
     <motion.button
@@ -148,24 +147,19 @@ function PhotoFrame({ photoId, index, onOpen }) {
         src={photoUrl}
         alt={`မောင်ချစ်ဦးလှိုင် နှင့် မနှင်းဝတ်ရည်၊ ဓာတ်ပုံ ${toMyanmarDigits(photoId)}`}
         loading="lazy"
-        onError={() => {
-          if (extensionIndex < extensions.length - 1) setExtensionIndex((current) => current + 1)
-          else setHidden(true)
-        }}
+        decoding="async"
+        onError={() => setHidden(true)}
       />
     </motion.button>
   )
 }
 
 function Lightbox({ selectedPhoto, photos, onClose, onSelect }) {
-  const [extensionIndex, setExtensionIndex] = useState(0)
-  const extensions = ['jpg', 'png', 'webp']
   const visiblePhotos = photos
   const currentIndex = visiblePhotos.indexOf(selectedPhoto)
   const step = (direction) => {
     const nextIndex = (currentIndex + direction + visiblePhotos.length) % visiblePhotos.length
     onSelect(visiblePhotos[nextIndex])
-    setExtensionIndex(0)
   }
 
   useEffect(() => {
@@ -183,13 +177,13 @@ function Lightbox({ selectedPhoto, photos, onClose, onSelect }) {
       <button className="lightbox-close icon-button" type="button" onClick={onClose} aria-label="ပိတ်ရန်"><X /></button>
       <button className="lightbox-arrow previous icon-button" type="button" onClick={(event) => { event.stopPropagation(); step(-1) }} aria-label="ယခင်ဓာတ်ပုံ"><ChevronLeft /></button>
       <motion.img
-        key={`${selectedPhoto}-${extensionIndex}`}
+        key={selectedPhoto}
         className="lightbox-photo"
-        src={asset(`w${selectedPhoto}.${extensions[extensionIndex]}`)}
+        src={asset(photoAsset(selectedPhoto))}
         alt={`ဓာတ်ပုံ ${toMyanmarDigits(selectedPhoto)}`}
+        decoding="async"
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
-        onError={() => extensionIndex < extensions.length - 1 && setExtensionIndex((current) => current + 1)}
         onClick={(event) => event.stopPropagation()}
         onTouchStart={(event) => { event.currentTarget.dataset.touchX = String(event.touches[0].clientX) }}
         onTouchEnd={(event) => {
@@ -223,7 +217,6 @@ function App() {
   const [playing, setPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
-  const [galleryPhotos, setGalleryPhotos] = useState([])
   const [selectedPhoto, setSelectedPhoto] = useState(null)
   const [toast, setToast] = useState('')
   const audioRef = useRef(null)
@@ -246,31 +239,13 @@ function App() {
         const invitationArtwork = svg.querySelector('g[clip-path="url(#clip1_269_529)"] > rect[x="20"][y="250"]')
         if (svg.querySelector('parsererror')) throw new Error('Intro artwork is not valid SVG')
         if (invitationArtwork) invitationArtwork.setAttribute('id', 'intro-card-motion')
-        svg.setAttribute('preserveAspectRatio', 'xMidYMid meet')
+        svg.setAttribute('preserveAspectRatio', 'xMidYMin slice')
         setIntroMarkup(new XMLSerializer().serializeToString(svg))
       })
       .catch((error) => {
         if (error.name !== 'AbortError') setIntroMarkup('')
       })
     return () => controller.abort()
-  }, [])
-
-  useEffect(() => {
-    let active = true
-    Promise.all(photoIds.map(async (photoId) => {
-      for (const extension of ['jpg', 'png', 'webp']) {
-        try {
-          const response = await fetch(asset(`w${photoId}.${extension}`), { method: 'HEAD' })
-          if (response.ok && response.headers.get('content-type')?.startsWith('image/')) return photoId
-        } catch {
-          continue
-        }
-      }
-      return null
-    })).then((photos) => {
-      if (active) setGalleryPhotos(photos.filter((photoId) => photoId !== null))
-    })
-    return () => { active = false }
   }, [])
 
   const playMusic = async () => {
@@ -355,7 +330,7 @@ function App() {
             <PetalFall />
 
             <section className="hero-section" aria-label="မင်္ဂလာမောင်နှံ">
-              <motion.img className="hero-image" src={asset('w10.jpg')} alt="မောင်ချစ်ဦးလှိုင် နှင့် မနှင်းဝတ်ရည်" fetchpriority="high" initial={{ opacity: 0, scale: 1.025 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} />
+              <motion.img className="hero-image" src={asset('w10.jpg')} alt="မောင်ချစ်ဦးလှိုင် နှင့် မနှင်းဝတ်ရည်" loading="eager" fetchpriority="high" decoding="async" initial={{ opacity: 0, scale: 1.025 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} />
               <div className="hero-veil" />
               <motion.div className="hero-copy" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.48, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}>
                 <p className="family-line">ဦးဝင်းလှိုင် + ဒေါ်ခင်စုစုသက် တို့၏သား</p>
@@ -371,7 +346,7 @@ function App() {
 
             <section className="section invitation-section" id="invitation">
               <Floral name="s1.svg" className="section-floral invitation-floral" />
-              <motion.img className="section-portrait bride-portrait" src={asset('w5.png')} alt="သတို့သမီး၏ ပုံတူ" loading="eager" initial={{ opacity: 0, x: -12 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }} />
+              <motion.img className="section-portrait bride-portrait" src={asset('w5.png')} alt="သတို့သမီး၏ ပုံတူ" loading="lazy" decoding="async" initial={{ opacity: 0, x: -12 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }} />
               <motion.div className="section-inner" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.12 } } }}>
                 <motion.p className="eyebrow" variants={fadeUp}>မင်္ဂလာအခမ်းအနား</motion.p>
                 <motion.h2 className="section-title" variants={fadeUp}>မင်္ဂလာပွဲသို့တက်ရောက်ရန်<br />ဖိတ်ကြားလွှာ</motion.h2>
@@ -387,7 +362,7 @@ function App() {
             </section>
 
             <section className="section details-section">
-              <motion.img className="section-portrait groom-portrait" src={asset('w30.png')} alt="သတို့သား၏ ပုံတူ" loading="eager" initial={{ opacity: 0, x: 12 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }} />
+              <motion.img className="section-portrait groom-portrait" src={asset('w30.png')} alt="သတို့သား၏ ပုံတူ" loading="lazy" decoding="async" initial={{ opacity: 0, x: 12 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }} />
               <div className="section-inner details-inner">
                 <div className="details-heading">
                   <p className="eyebrow">မင်္ဂလာအခမ်းအနား</p>

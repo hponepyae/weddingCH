@@ -34,7 +34,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-
 .intro-screen { position: relative; width: 100%; height: 100dvh; min-height: 100dvh; overflow: hidden; padding: 0; isolation: isolate; background: var(--ivory); }
 .envelope-button { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; border: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
 .intro-artwork, .intro-fallback { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.intro-artwork svg, .intro-fallback { width: 100%; height: 100%; object-fit: contain; }
+.intro-artwork svg { width: 100%; height: 100%; }
+.intro-fallback { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
 #intro-card-motion { transform-box: fill-box; transform-origin: center; animation: intro-card-float 5s ease-in-out infinite; transition: transform .78s cubic-bezier(.22, 1, .36, 1), opacity .72s ease; }
 .intro-artwork.is-opening #intro-card-motion { animation: none; opacity: 0; transform: translateY(36px) rotate(0deg) scale(1.055); }
 @keyframes intro-card-float { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
