@@ -39,7 +39,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-
 #intro-card-motion { transform-box: fill-box; transform-origin: center; animation: intro-card-float 5s ease-in-out infinite; transition: transform .78s cubic-bezier(.22, 1, .36, 1), opacity .72s ease; }
 .intro-artwork.is-opening #intro-card-motion { animation: none; opacity: 0; transform: translateY(36px) rotate(0deg) scale(1.055); }
 @keyframes intro-card-float { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
-.intro-prompt { position: absolute; z-index: 2; right: 12px; bottom: clamp(138px, 23dvh, 186px); left: 12px; display: flex; min-height: 44px; align-items: center; justify-content: center; gap: 7px; color: #8c704d; font-family: var(--serif); font-size: 15px; text-shadow: 0 1px 5px #fff9; animation: prompt-breathe 1.5s ease-in-out infinite; }
+.intro-prompt { position: absolute; z-index: 2; right: 12px; bottom: clamp(72px, 11dvh, 100px); left: 12px; display: flex; min-height: 44px; align-items: center; justify-content: center; gap: 7px; color: #8c704d; font-family: var(--serif); font-size: 15px; text-shadow: 0 1px 5px #fff9; animation: prompt-breathe 1.5s ease-in-out infinite; }
 @keyframes prompt-breathe { 0%, 100% { opacity: .76; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
 
 .invitation-page { position: relative; overflow: hidden; background: var(--ivory); }
@@ -94,7 +94,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-
 .ornament-divider span { width: 52px; height: 1px; background: #d6c3a2; }
 .invitation-verse { margin: 0; color: #6f5f54; font-family: var(--serif); font-size: 13px; line-height: 2.15; }
 .section-portrait { position: absolute; z-index: 0; pointer-events: none; object-fit: contain; mix-blend-mode: multiply; }
-.bride-portrait { top: auto; bottom: 0; left: -250px; width: auto; height: min(62dvh, 500px); max-width: none; object-fit: contain; object-position: left bottom; opacity: .68; -webkit-mask-image: linear-gradient(90deg, #000 0%, #000e 32%, #0008 42%, transparent 56%); mask-image: linear-gradient(90deg, #000 0%, #000e 32%, #0008 42%, transparent 56%); }
+.bride-portrait { top: auto; bottom: 0; left: -250px; width: auto; height: min(62dvh, 500px); max-width: none; object-fit: contain; object-position: left bottom; filter: contrast(1.12) saturate(1.18); opacity: .96; -webkit-mask-image: linear-gradient(90deg, #000 0%, #000e 32%, #0008 42%, transparent 56%); mask-image: linear-gradient(90deg, #000 0%, #000e 32%, #0008 42%, transparent 56%); }
 .invitation-feature { display: block; text-align: center; }
 .invitation-feature .invitation-verse { font-size: 12px; line-height: 2.15; }
 .details-inner { position: relative; z-index: 1; max-width: 370px; isolation: isolate; }
